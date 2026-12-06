@@ -1734,9 +1734,7 @@ function drawExitButton() {
     ctx.restore();
 }
 
-// ============================================================
-// PRESSURE WARNING MESSAGE
-// ============================================================
+
 
 function drawPressureWarning() {
     if (level !== 2 || gameState !== "playing") return;
@@ -1770,9 +1768,7 @@ function drawPressureWarning() {
     ctx.restore();
 }
 
-// ============================================================
-// GAME SCENE
-// ============================================================
+
 
 function drawScene() {
     if (!currentLevel) return;
@@ -1835,9 +1831,7 @@ function drawScene() {
     }
 }
 
-// ============================================================
-// HUD
-// ============================================================
+
 
 function updateHUD() {
     if (!currentLevel) return;
