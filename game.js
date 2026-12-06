@@ -893,9 +893,7 @@ function updatePlayer(delta) {
     player.y = clamp(player.y, 35, H - 35);
 }
 
-// ============================================================
-// ERUPTION PRESSURE SYSTEM
-// ============================================================
+
 
 function updatePressure(delta) {
     if (level !== 2 || gameState !== "playing") {
