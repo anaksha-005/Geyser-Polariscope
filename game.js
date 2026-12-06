@@ -57,6 +57,7 @@ let activeRig = null;
 let roomStates = ["HIGH", "HIGH"];
 let completedTargets = 0;
 let levelBonus = 0;
+let levelTimeBonus = 0;
 let exitButtonHovered = false;
 
 // LEVEL COUNTDOWN TIMER
@@ -295,6 +296,7 @@ function loadLevel(levelNumber) {
     roomStates = ["HIGH", "HIGH"];
     levelScore = 0;
     levelBonus = 0;
+    levelTimeBonus = 0;
 
     // LEVEL TIME LIMIT
     levelTimeRemaining = levelNumber === 1 ? 90000 : 120000;
@@ -358,6 +360,35 @@ function requestExitToMenu() {
     }
 }
 
+// ============================================================
+// TIME BONUS CALCULATION
+// ============================================================
+
+function calculateTimeBonus() {
+    const totalLevelTime = level === 1 ? 90000 : 120000;
+
+    const remainingPercentage =
+        (levelTimeRemaining / totalLevelTime) * 100;
+
+    if (remainingPercentage >= 70) {
+        return 1000;
+    }
+
+    if (remainingPercentage >= 40) {
+        return 700;
+    }
+
+    if (remainingPercentage >= 10) {
+        return 400;
+    }
+
+    return 200;
+}
+
+// ============================================================
+// LEVEL COMPLETION
+// ============================================================
+
 function completeLevel() {
     if (gameState !== "playing") return;
 
@@ -366,8 +397,18 @@ function completeLevel() {
     player.vx = 0;
     player.vy = 0;
 
+    // EXISTING LEVEL COMPLETION BONUS
     levelBonus = level === 1 ? 500 : 1000;
-    score += levelBonus;
+
+    // NEW TIME PERFORMANCE BONUS
+    levelTimeBonus = calculateTimeBonus();
+
+    // ADD BOTH BONUSES TO THE TOTAL SCORE
+    score += levelBonus + levelTimeBonus;
+
+    // INCLUDE BOTH BONUSES IN LEVEL SCORE
+    // SO RESTARTING THE LEVEL REMOVES THEM
+    levelScore += levelBonus + levelTimeBonus;
 
     ui.resultEyebrow.textContent =
         level === 1 ? "STARTER BASIN REPORT" : "GEOTHERMAL RESEARCH REPORT";
@@ -381,7 +422,10 @@ function completeLevel() {
             : "Both bridges are activated. You successfully completed the geothermal expedition!";
 
     ui.resultScore.textContent = score.toLocaleString();
-    ui.bonus.textContent = `+${levelBonus} completion bonus`;
+
+    // SHOW COMPLETION BONUS AND TIME BONUS
+    ui.bonus.textContent =
+        `+${levelBonus} completion bonus | +${levelTimeBonus} time bonus`;
 
     ui.continueButton.textContent =
         level === 1 ? "CONTINUE TO LEVEL 2" : "PLAY AGAIN";
@@ -1876,7 +1920,7 @@ function update(delta) {
 
     const remainingSeconds = Math.ceil(levelTimeRemaining / 1000);
 
-    // 30-second warning
+    // 30-SECOND WARNING
     if (remainingSeconds <= 30 && !timer30WarningShown) {
         timer30WarningShown = true;
         lastTimerWarning = 30;
@@ -1887,7 +1931,7 @@ function update(delta) {
         );
     }
 
-    // 10-second warning
+    // 10-SECOND WARNING
     if (remainingSeconds <= 10 && !timer10WarningShown) {
         timer10WarningShown = true;
         lastTimerWarning = 10;
