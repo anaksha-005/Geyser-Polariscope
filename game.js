@@ -1551,9 +1551,7 @@ function drawEruptionBarrier() {
     ctx.restore();
 }
 
-// ============================================================
-// PRESSURE BAR
-// ============================================================
+
 
 function drawPressureBar() {
     if (level !== 2) return;
@@ -1586,9 +1584,7 @@ function drawPressureBar() {
     ctx.restore();
 }
 
-// ============================================================
-// LEVEL COUNTDOWN DISPLAY
-// ============================================================
+
 
 function drawTimerDisplay() {
     if (gameState !== "playing") return;
@@ -1710,9 +1706,7 @@ function drawObjectivePanel() {
     ctx.restore();
 }
 
-// ============================================================
-// EXIT BUTTON
-// ============================================================
+
 
 function drawExitButton() {
     if (gameState !== "playing") return;
