@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#081a22">
+    <title>G0971 - Geyser Polariscope</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="app">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon">♨</div>
+                <div>
+                    <h1>GEYSER POLARISCOPE</h1>
+                    <p>GEOTHERMAL RESEARCH EXPEDITION · G0971</p>
+                </div>
+            </div>
+            <div class="top-status">
+                <span class="live-dot"></span>
+                RESEARCH SYSTEM ONLINE
+            </div>
+        </header>
+
+        <section class="game-shell">
+            <div class="hud">
+                <div class="hud-item">
+                    <span>LEVEL</span>
+                    <strong id="levelDisplay">1 · STARTER BASIN</strong>
+                </div>
+                <div class="hud-item">
+                    <span>OBJECTIVE</span>
+                    <strong id="objectiveDisplay">Align the bridge stress lines</strong>
+                </div>
+                <div class="hud-item">
+                    <span>SCORE</span>
+                    <strong id="scoreDisplay">0</strong>
+                </div>
+                <div class="hud-item">
+                    <span>BRIDGES</span>
+                    <strong id="bridgeDisplay">0 / 1</strong>
+                </div>
+            </div>
+
+            <div class="canvas-wrap">
+                <canvas id="gameCanvas" width="1000" height="600">
+                    Your browser does not support HTML5 Canvas.
+                </canvas>
+
+                <div id="startScreen" class="overlay">
+                    <div class="modal">
+                        <div class="eyebrow">GEOTHERMAL RESEARCH DIVISION</div>
+                        <div class="hero-symbol">♨</div>
+                        <h2>Geyser Polariscope</h2>
+                        <p>
+                            Enter the geothermal basin. Operate vent-steam
+                            polariscope rigs, reveal hidden bridge stress lines
+                            and complete your research before eruption cycles
+                            close the routes.
+                        </p>
+                        <button id="playButton" class="primary-btn">START EXPEDITION</button>
+                        <button id="instructionsButton" class="secondary-btn">HOW TO PLAY</button>
+                    </div>
+                </div>
+
+                <div id="instructionsScreen" class="overlay hidden">
+                    <div class="modal instructions-modal">
+                        <div class="eyebrow">FIELD RESEARCH MANUAL</div>
+                        <h2>How to Play</h2>
+
+                        <div class="instruction-list">
+                            <div><kbd>W A S D</kbd><span>Move around the basin</span></div>
+                            <div><kbd>ARROW KEYS</kbd><span>Alternative movement controls</span></div>
+                            <div><kbd>E</kbd><span>Operate a nearby polariscope / confirm alignment</span></div>
+                            <div><kbd>A / D</kbd><span>Rotate cross-filters while operating a rig</span></div>
+                            <div><kbd>SPACE</kbd><span>Switch the friction state of your current room</span></div>
+                            <div><kbd>P</kbd><span>Pause or resume the expedition</span></div>
+                            <div><kbd>MOUSE</kbd><span>Click a nearby rig to operate; click its left or right side to rotate</span></div>
+                        </div>
+
+                        <p class="small-note">
+                            Align the filters with the target angle, check the
+                            required room friction state, and confirm the
+                            bridge. In Level 2, complete both split-lane targets
+                            while watching the eruption pressure.
+                        </p>
+                        <button id="backButton" class="primary-btn">BACK TO MENU</button>
+                    </div>
+                </div>
+
+                <div id="pauseScreen" class="overlay hidden">
+                    <div class="modal">
+                        <div class="eyebrow">EXPEDITION PAUSED</div>
+                        <h2>Take a Breather</h2>
+                        <p>Your research progress is safe.</p>
+                        <button id="resumeButton" class="primary-btn">RESUME</button>
+                        <button id="pauseRestartButton" class="secondary-btn">RESTART LEVEL</button>
+                        <button id="pauseMenuButton" class="text-btn">MAIN MENU</button>
+                    </div>
+                </div>
+
+                <div id="resultScreen" class="overlay hidden">
+                    <div class="modal">
+                        <div class="eyebrow" id="resultEyebrow">RESEARCH REPORT</div>
+                        <h2 id="resultTitle">Level Complete!</h2>
+                        <p id="resultDescription">All bridge targets have been activated.</p>
+                        <div class="result-score">
+                            <span>RESEARCH SCORE</span>
+                            <strong id="resultScore">0</strong>
+                            <small id="bonusText">Bonus awarded</small>
+                        </div>
+                        <button id="continueButton" class="primary-btn">CONTINUE</button>
+                        <button id="resultRestartButton" class="secondary-btn">RESTART LEVEL</button>
+                        <button id="resultMenuButton" class="text-btn">MAIN MENU</button>
+                    </div>
+                </div>
+
+                <div id="toast" class="toast hidden"></div>
+            </div>
+
+            <footer class="game-footer">
+                <div class="legend">
+                    <span><i class="legend-color water"></i>Geothermal pool</span>
+                    <span><i class="legend-color vent"></i>Steam vent</span>
+                    <span><i class="legend-color bridge"></i>Transparent bridge</span>
+                    <span><i class="legend-color safe"></i>Safe ground</span>
+                </div>
+                <div id="positionDisplay">POSITION: 0, 0</div>
+            </footer>
+        </section>
+
+        <section class="bottom-info">
+            <div>
+                <strong>FIELD OBJECTIVE</strong>
+                <p id="footerObjective">Explore the basin and locate the polariscope.</p>
+            </div>
+            <div class="room-status">
+                <span>ROOM FRICTION</span>
+                <strong id="frictionDisplay">HIGH</strong>
+            </div>
+            <div class="pressure-status" id="pressurePanel">
+                <span>ERUPTION PRESSURE</span>
+                <strong id="pressureDisplay">STABLE</strong>
+            </div>
+        </section>
+    </main>
+
+    <script src="game.js"></script>
+</body>
+</html>
