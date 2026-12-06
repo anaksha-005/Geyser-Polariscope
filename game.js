@@ -59,6 +59,12 @@ let completedTargets = 0;
 let levelBonus = 0;
 let exitButtonHovered = false;
 
+// LEVEL COUNTDOWN TIMER
+let levelTimeRemaining = 0;
+let lastTimerWarning = 0;
+let timer30WarningShown = false;
+let timer10WarningShown = false;
+
 // ============================================================
 // PLAYER
 // ============================================================
@@ -290,6 +296,12 @@ function loadLevel(levelNumber) {
     levelScore = 0;
     levelBonus = 0;
 
+    // LEVEL TIME LIMIT
+    levelTimeRemaining = levelNumber === 1 ? 90000 : 120000;
+    lastTimerWarning = 0;
+    timer30WarningShown = false;
+    timer10WarningShown = false;
+
     player.x = 115;
     player.y = level === 1 ? 490 : 520;
     player.vx = 0;
@@ -305,12 +317,12 @@ function loadLevel(levelNumber) {
 
     if (level === 1) {
         showToast(
-            "LEVEL 1: Find the North Bridge polariscope. Required angle: 90°.",
-            3500
+            "LEVEL 1: Find the North Bridge polariscope. Required angle: 90°. Time limit: 90 seconds!",
+            4000
         );
     } else {
         showToast(
-            "LEVEL 2: West Bridge = 45° + ZERO friction. East Bridge = 135° + HIGH friction.",
+            "LEVEL 2: West Bridge = 45° + ZERO friction. East Bridge = 135° + HIGH friction. Time limit: 120 seconds!",
             5000
         );
     }
@@ -402,6 +414,14 @@ function finishGame(reason) {
 function beginRigOperation(target) {
     if (!target || target.completed) return;
 
+    if (eruptionActive) {
+        showToast(
+            "ERUPTION ACTIVE! Polariscope operation is locked. Wait until the eruption ends.",
+            2500
+        );
+        return;
+    }
+
     activeRig = target;
     player.vx = 0;
     player.vy = 0;
@@ -429,6 +449,11 @@ function stopRigOperation() {
 function rotateFilter(direction) {
     if (!activeRig || gameState !== "playing") return;
 
+    if (eruptionActive) {
+        showToast("ERUPTION ACTIVE! Angle adjustment is temporarily locked.");
+        return;
+    }
+
     activeRig.angle = normalizeAngle(activeRig.angle + direction * 5);
 
     updateHUD();
@@ -436,6 +461,11 @@ function rotateFilter(direction) {
 
 function confirmAlignment() {
     if (!activeRig || gameState !== "playing") return;
+
+    if (eruptionActive) {
+        showToast("ERUPTION ACTIVE! Alignment confirmation is temporarily locked.");
+        return;
+    }
 
     const target = activeRig;
 
@@ -504,6 +534,14 @@ function confirmAlignment() {
 function interact() {
     if (gameState !== "playing") return;
 
+    if (eruptionActive) {
+        showToast(
+            "ERUPTION ACTIVE! Wait for the geyser to settle before operating a rig.",
+            2500
+        );
+        return;
+    }
+
     if (activeRig) {
         confirmAlignment();
         return;
@@ -537,9 +575,14 @@ function switchFriction() {
         return;
     }
 
-    // IMPORTANT FIX:
-    // When operating a rig, switch friction in that rig's room.
-    // Otherwise, switch friction in the player's current room.
+    if (eruptionActive) {
+        showToast(
+            "ERUPTION ACTIVE! Friction controls are temporarily locked.",
+            2500
+        );
+        return;
+    }
+
     const room = activeRig ? activeRig.room : getCurrentRoom();
 
     roomStates[room] =
@@ -621,8 +664,6 @@ function handleKeyDown(event) {
             return;
         }
 
-        // Prevent movement keys from moving the player while
-        // the polariscope is being operated.
         return;
     }
 
@@ -645,15 +686,20 @@ function handleCanvasClick(event) {
     const x = (event.clientX - rect.left) * W / rect.width;
     const y = (event.clientY - rect.top) * H / rect.height;
 
-    // On-screen EXIT button.
     if (x >= 850 && x <= 980 && y >= 12 && y <= 49) {
         requestExitToMenu();
         return;
     }
 
+    if (eruptionActive) {
+        showToast(
+            "ERUPTION ACTIVE! Rig controls are temporarily unavailable.",
+            2200
+        );
+        return;
+    }
+
     if (activeRig) {
-        // Clicking the left or right side of the rig rotates it.
-        // Clicking elsewhere does not accidentally confirm it.
         if (distance(x, y, activeRig.x, activeRig.y - 18) < 75) {
             rotateFilter(x < activeRig.x ? -1 : 1);
         }
@@ -706,7 +752,6 @@ function canMoveTo(x, y) {
         }
     }
 
-    // Central route is temporarily blocked during an eruption.
     if (
         level === 2 &&
         eruptionActive &&
@@ -816,9 +861,10 @@ function updatePressure(delta) {
         return;
     }
 
+    const wasEruptionActive = eruptionActive;
+
     eruptionTimer += delta;
 
-    // 24-second pressure cycle.
     const cycle = 24000;
     const phase = eruptionTimer % cycle;
 
@@ -840,8 +886,26 @@ function updatePressure(delta) {
         eruptionActive = false;
     }
 
-    // During warning, the player receives time to move away.
-    // During eruption, the marked vent danger zones are lethal.
+    if (eruptionActive && !wasEruptionActive) {
+        if (activeRig) {
+            const interruptedRig = activeRig.name;
+
+            activeRig = null;
+
+            Object.keys(keys).forEach(key => keys[key] = false);
+
+            showToast(
+                `ERUPTION! ${interruptedRig} operation suspended. Move to safety. Rig controls and friction switching are locked until the eruption ends.`,
+                4200
+            );
+        } else {
+            showToast(
+                "ERUPTION ACTIVE! Stay clear of red zones. Rig controls and friction switching are locked.",
+                3500
+            );
+        }
+    }
+
     if (eruptionActive) {
         for (const vent of currentLevel.vents) {
             const d = distance(
@@ -858,6 +922,13 @@ function updatePressure(delta) {
                 return;
             }
         }
+    }
+
+    if (wasEruptionActive && !eruptionActive) {
+        showToast(
+            "The eruption has ended! Polariscope and friction controls are available again.",
+            3500
+        );
     }
 }
 
@@ -1050,7 +1121,6 @@ function drawVents() {
 
         ctx.save();
 
-        // Warning radius.
         if (level === 2 && eruptionWarning) {
             ctx.fillStyle = "#ffb45f";
             ctx.globalAlpha = 0.13;
@@ -1068,7 +1138,6 @@ function drawVents() {
             ctx.setLineDash([]);
         }
 
-        // Active eruption danger radius.
         if (eruptionActive) {
             ctx.fillStyle = "#ff6048";
             ctx.globalAlpha = 0.22;
@@ -1474,6 +1543,55 @@ function drawPressureBar() {
 }
 
 // ============================================================
+// LEVEL COUNTDOWN DISPLAY
+// ============================================================
+
+function drawTimerDisplay() {
+    if (gameState !== "playing") return;
+
+    const seconds = Math.ceil(levelTimeRemaining / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
+
+    const timeText =
+        `${minutes}:${String(remaining).padStart(2, "0")}`;
+
+    const critical = seconds <= 10;
+    const warning = seconds <= 30;
+
+    ctx.save();
+
+    ctx.fillStyle = "rgba(7, 32, 32, 0.94)";
+    ctx.fillRect(18, 15, 155, 48);
+
+    ctx.strokeStyle = critical
+        ? "#ff5148"
+        : warning
+            ? "#ffbd63"
+            : "#a0e8c0";
+
+    ctx.lineWidth = critical ? 3 : 2;
+    ctx.strokeRect(18, 15, 155, 48);
+
+    ctx.textAlign = "center";
+
+    ctx.font = "bold 10px Arial";
+    ctx.fillStyle = "#dffff0";
+    ctx.fillText("TIME REMAINING", 95, 30);
+
+    ctx.font = "bold 22px Arial";
+    ctx.fillStyle = critical
+        ? "#ff5148"
+        : warning
+            ? "#ffbd63"
+            : "#ffffff";
+
+    ctx.fillText(timeText, 95, 53);
+
+    ctx.restore();
+}
+
+// ============================================================
 // OBJECTIVE PANEL
 // ============================================================
 
@@ -1631,6 +1749,7 @@ function drawScene() {
     drawParticles();
     drawPlayer();
     drawPressureBar();
+    drawTimerDisplay();
     drawObjectivePanel();
     drawPressureWarning();
     drawExitButton();
@@ -1707,7 +1826,7 @@ function updateHUD() {
         ui.pressure.textContent = "STABLE";
         ui.pressurePanel.className = "pressure-status";
     } else if (eruptionActive) {
-        ui.pressure.textContent = "ERUPTION · ROUTE BLOCKED";
+        ui.pressure.textContent = "ERUPTION · CONTROLS LOCKED";
         ui.pressurePanel.className = "pressure-status danger";
     } else if (eruptionWarning) {
         ui.pressure.textContent = "CRITICAL WARNING";
@@ -1747,6 +1866,45 @@ function update(delta) {
     elapsed += delta;
 
     if (gameState !== "playing") return;
+
+    // LEVEL COUNTDOWN
+    levelTimeRemaining -= delta;
+
+    if (levelTimeRemaining < 0) {
+        levelTimeRemaining = 0;
+    }
+
+    const remainingSeconds = Math.ceil(levelTimeRemaining / 1000);
+
+    // 30-second warning
+    if (remainingSeconds <= 30 && !timer30WarningShown) {
+        timer30WarningShown = true;
+        lastTimerWarning = 30;
+
+        showToast(
+            "30 SECONDS LEFT! Complete your bridge objectives!",
+            2500
+        );
+    }
+
+    // 10-second warning
+    if (remainingSeconds <= 10 && !timer10WarningShown) {
+        timer10WarningShown = true;
+        lastTimerWarning = 10;
+
+        showToast(
+            "FINAL 10 SECONDS! Hurry and finish the expedition!",
+            2500
+        );
+    }
+
+    // TIME UP
+    if (levelTimeRemaining <= 0) {
+        finishGame(
+            "TIME UP! You failed to complete the research objectives before the countdown ended. Restart the level and try again."
+        );
+        return;
+    }
 
     if (toastTimer > 0) {
         toastTimer -= delta;
