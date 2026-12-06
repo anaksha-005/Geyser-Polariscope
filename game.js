@@ -1262,9 +1262,7 @@ function drawParticles() {
     });
 }
 
-// ============================================================
-// OBSTACLES
-// ============================================================
+
 
 function drawObstacles() {
     currentLevel.obstacles.forEach((obstacle, index) => {
@@ -1361,9 +1359,7 @@ function drawBridge(target) {
     ctx.restore();
 }
 
-// ============================================================
-// POLARISCOPE RIG
-// ============================================================
+
 
 function drawRig(target) {
     const operating = activeRig && activeRig.id === target.id;
@@ -1454,9 +1450,6 @@ function drawRig(target) {
     ctx.restore();
 }
 
-// ============================================================
-// PLAYER DRAWING
-// ============================================================
 
 function drawPlayer() {
     const x = player.x;
@@ -1518,9 +1511,7 @@ function drawPlayer() {
     ctx.restore();
 }
 
-// ============================================================
-// ERUPTION BARRIER
-// ============================================================
+
 
 function drawEruptionBarrier() {
     if (level !== 2 || !eruptionActive) return;
