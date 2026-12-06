@@ -1900,9 +1900,6 @@ function updateHUD() {
     }
 }
 
-// ============================================================
-// MAIN UPDATE LOOP
-// ============================================================
 
 function update(delta) {
     if (!currentLevel) return;
@@ -1984,9 +1981,7 @@ function gameLoop(timestamp) {
     requestAnimationFrame(gameLoop);
 }
 
-// ============================================================
-// BUTTONS
-// ============================================================
+
 
 $("playButton").addEventListener("click", startNewGame);
 
@@ -2027,9 +2022,6 @@ ui.continueButton.addEventListener("click", () => {
     }
 });
 
-// ============================================================
-// GLOBAL EVENTS
-// ============================================================
 
 window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keyup", handleKeyUp);
@@ -2047,9 +2039,6 @@ window.addEventListener("blur", () => {
 
 canvas.addEventListener("click", handleCanvasClick);
 
-// ============================================================
-// INITIAL STATE
-// ============================================================
 
 function initialize() {
     currentLevel = JSON.parse(JSON.stringify(levelData[1]));
