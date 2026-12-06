@@ -976,9 +976,7 @@ function updatePressure(delta) {
     }
 }
 
-// ============================================================
-// STEAM PARTICLES
-// ============================================================
+
 
 function addSteamParticle(vent) {
     steamParticles.push({
@@ -1016,9 +1014,7 @@ function updateParticles(delta) {
     );
 }
 
-// ============================================================
-// BACKGROUND
-// ============================================================
+
 
 function drawBackground() {
     const gradient = ctx.createLinearGradient(0, 0, 0, H);
@@ -1155,9 +1151,7 @@ function drawPools() {
     });
 }
 
-// ============================================================
-// GEYSER VENTS AND DANGER ZONES
-// ============================================================
+
 
 function drawVents() {
     currentLevel.vents.forEach(vent => {
